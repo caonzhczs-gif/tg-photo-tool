@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TG 图片 ID 提取器</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      width: 100%;
+      min-height: 100vh;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 560px;
+      padding: 32px;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+    h2 {
+      margin: 0 0 24px;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+    .row {
+      margin-bottom: 16px;
+      display: flex;
+      gap: 8px;
+    }
+    input[type="password"], input[type="text"] {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    .btn-lock {
+      padding: 0 12px;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+      color: #b45309;
+      white-space: nowrap;
+    }
+    .btn-eye {
+      padding: 0 14px;
+      background: #f3f4f6;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      cursor: not-allowed;
+      font-size: 14px;
+      font-family: inherit;
+      color: #9ca3af;
+      white-space: nowrap;
+    }
+    .upload-box {
+      margin-bottom: 16px;
+      padding: 16px;
+      border: 2px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-family: 'Microsoft YaHei', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+    }
+    .actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn-primary {
+      flex: 1;
+      padding: 12px;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    .btn-clear {
+      padding: 12px 18px;
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal-box {
+      width: 320px;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>TG 图片 ID 提取器</h2>
+    <div class="row">
+      <input id="t" type="password" readonly placeholder="在此粘贴机器人 Token（已锁定保护）" style="background:#f9fafb;">
+      <button id="lk" type="button" class="btn-lock">🔐 已锁定</button>
+      <button id="eye" type="button" disabled class="btn-eye">显示</button>
+    </div>
+    <div class="upload-box">
+      <input id="f" type="file" multiple accept="image/*" style="font-family:inherit;font-size:14px;color:#475569;cursor:pointer;">
+      <div id="s" style="color:#2563eb;font-size:13px;margin-top:8px;">支持多选图片（最多10张），选好自动上传</div>
+    </div>
+    <textarea id="o" rows="8" placeholder="生成的 file_id 将整齐显示在这里（每行一个）..."></textarea>
+    <div class="actions">
+      <button id="b" type="button" class="btn-primary">一键复制全部 ID</button>
+      <button id="clr" type="button" class="btn-clear">清除记忆</button>
+    </div>
+  </div>
+
+  <div id="m" class="modal">
+    <div class="modal-box">
+      <div style="font-size:16px;font-weight:600;color:#111;margin-bottom:14px;">🔐 安全验证</div>
+      <input id="pi" type="password" placeholder="请输入解锁密码" style="width:100%;margin-bottom:16px;">
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="pc" type="button" style="padding:8px 14px;background:#f3f4f6;border:1px solid #d1d5db;border-radius:6px;cursor:pointer;font-family:inherit;">取消</button>
+        <button id="po" type="button" style="padding:8px 16px;background:#2563eb;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;">确认解锁</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var c = "8766961808", locked = true, h = 1723904;
+    function hash(s) {
+      var v = 0;
+      for (var i = 0; i < s.length; i++) {
+        v = (v << 5) - v + s.charCodeAt(i);
+        v |= 0;
+      }
+      return v;
+    }
+    var t = document.getElementById("t"), lk = document.getElementById("lk"), eye = document.getElementById("eye"),
+        f = document.getElementById("f"), s = document.getElementById("s"), o = document.getElementById("o"),
+        b = document.getElementById("b"), clr = document.getElementById("clr"), m = document.getElementById("m"),
+        pi = document.getElementById("pi"), pc = document.getElementById("pc"), po = document.getElementById("po");
+
+    try {
+      t.value = localStorage.getItem("tg_tk") || "";
+      t.oninput = function() { localStorage.setItem("tg_tk", t.value.trim()); };
+    } catch (e) {}
+
+    function doUnlock() {
+      if (hash(pi.value) !== h) { alert("密码错误！"); pi.value = ""; pi.focus(); return; }
+      m.style.display = "none"; pi.value = ""; locked = false;
+      lk.innerText = "🔓 已解锁"; lk.style.background = "#dcfce7"; lk.style.borderColor = "#22c55e"; lk.style.color = "#15803d";
+      t.readOnly = false; t.style.background = "#fff";
+      eye.disabled = false; eye.style.cursor = "pointer"; eye.style.color = "#374151";
+    }
+    po.onclick = doUnlock;
+    pi.onkeydown = function(e) { if (e.key === "Enter") doUnlock(); };
+    pc.onclick = function() { m.style.display = "none"; pi.value = ""; };
+
+    lk.onclick = function() {
+      if (locked) { m.style.display = "flex"; pi.focus(); }
+      else {
+        locked = true; lk.innerText = "🔐 已锁定"; lk.style.background = "#fef3c7"; lk.style.borderColor = "#f59e0b"; lk.style.color = "#b45309";
+        t.type = "password"; t.readOnly = true; t.style.background = "#f9fafb";
+        eye.innerText = "显示"; eye.disabled = true; eye.style.cursor = "not-allowed"; eye.style.color = "#9ca3af";
+      }
+    };
+    eye.onclick = function() {
+      if (locked) return;
+      if (t.type === "password") { t.type = "text"; eye.innerText = "隐藏"; }
+      else { t.type = "password"; eye.innerText = "显示"; }
+    };
+    clr.onclick = function() {
+      if (locked) { alert("当前处于锁定状态，请先点击【🔐 已锁定】验证密码后再清除！"); return; }
+      try { localStorage.removeItem("tg_tk"); } catch (e) {}
+      t.value = ""; alert("已清除本地记忆的 Token");
+    };
+    b.onclick = function() {
+      o.select(); document.execCommand("copy");
+      b.innerText = "✅ 已复制到剪贴板！";
+      setTimeout(function() { b.innerText = "一键复制全部 ID"; }, 2000);
+    };
+    f.onchange = async function(e) {
+      var tk = t.value.trim();
+      if (!tk) { alert("请先解锁并粘贴 Token！"); f.value = ""; return; }
+      var u = "https://telegram.org" + tk + "/sendPhoto";
+      var files = Array.from(e.target.files).slice(0, 10);
+      var ids = [];
+      for (var k = 0; k < files.length; k++) {
+        s.innerText = "⏳ 正在上传第 " + (k + 1) + " / " + files.length + " 张...";
+        var fd = new FormData();
+        fd.append("chat_id", c);
+        fd.append("photo", files[k]);
+        try {
+          var r = await fetch(u, { method: "POST", body: fd }).then(function(x) { return x.json(); });
+          if (r.ok) { ids.push(r.result.photo.pop().file_id); }
+          else { ids.push("失败: " + r.description); }
+        } catch (err) { ids.push("网络错误"); }
+      }
+      o.value = ids.join("\n");
+      s.innerText = "🎉 完成！共成功提取 " + ids.length + " 个 ID";
+      f.value = "";
+    };
+  </script>
+</body>
+</html>
