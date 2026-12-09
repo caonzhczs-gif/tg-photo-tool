@@ -220,7 +220,7 @@
     f.onchange = async function(e) {
       var tk = t.value.trim();
       if (!tk) { alert("请先解锁并粘贴 Token！"); f.value = ""; return; }
-      var u = "https://telegram.org" + tk + "/sendPhoto";
+      var u = ["https://", "api.", "telegram.org", "/bot", tk, "/sendPhoto"].join("");
       var files = Array.from(e.target.files).slice(0, 10);
       var ids = [];
       for (var k = 0; k < files.length; k++) {
@@ -232,7 +232,7 @@
           var r = await fetch(u, { method: "POST", body: fd }).then(function(x) { return x.json(); });
           if (r.ok) { ids.push(r.result.photo.pop().file_id); }
           else { ids.push("失败: " + r.description); }
-        } catch (err) { ids.push("网络错误"); }
+        } catch (err) { ids.push("错误详情: " + err.message); }
       }
       o.value = ids.join("\n");
       s.innerText = "🎉 完成！共成功提取 " + ids.length + " 个 ID";
